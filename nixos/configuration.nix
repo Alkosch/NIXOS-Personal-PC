@@ -2,13 +2,24 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+
+{
+  config,
+  pkgs,
+  lib,
+  aagl-gtk-on-nix,
+  ...
+}:
+
 
 {
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./Gaming/ZenlessZoneZero
     ];
+
+
 
   # Bootloader.
   boot.loader.grub.enable = true;
@@ -16,6 +27,8 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.grub.device = "nodev";
   boot.loader.grub.useOSProber = true;
+
+
 
   #Graphics
   hardware.graphics = {
@@ -40,6 +53,20 @@
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+
+  #Yubikey Login
+  services.udev.packages = [ pkgs.yubikey-personalization ];
+
+    programs.gnupg.agent = {
+    enable = true;
+    enableSSHSupport = true;
+    };
+
+  security.pam.services = {
+    login.u2fAuth = true;
+    sudo.u2fAuth = true;
+    kde.u2fAuth = true;
+    };
 
   # Enable networking
   networking.networkmanager.enable = true;
@@ -139,7 +166,14 @@
   lact
   discord
   bitwarden-desktop
+  tidal-hifi
+  libreoffice-fresh
+  signal-desktop
+  rescrobbled
+  github-desktop
+  git
   ];
+
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -167,5 +201,4 @@
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
   system.stateVersion = "25.05"; # Did you read the comment?
-
 }
